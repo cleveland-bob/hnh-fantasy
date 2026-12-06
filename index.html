@@ -16,6 +16,7 @@
     <button class="active" onclick="showPage('home',this)">Home</button>
     <button onclick="showPage('about',this)">About</button>
     <button onclick="showPage('history',this)">History</button>
+    <button onclick="showPage('records',this)">Record Book</button>
     <button onclick="showPage('owners',this)">Owners</button>
     <button onclick="showPage('constitution',this)">Constitution</button>
     <div class="nav-dropdown" id="vaultDropdownWrap">
@@ -85,6 +86,18 @@
       <p style="color:var(--grey);font-size:0.86rem;margin-top:0.45rem">Click any year to expand full standings.</p>
     </div>
     <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- RECORD BOOK -->
+<div id="page-records" class="page">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag">Pulled from ESPN</span>
+      <h2 class="section-title">Record <span>Book</span></h2>
+      <p class="rb-sub" id="rbSub"></p>
+    </div>
+    <div id="recordBook"></div>
   </div>
 </div>
 
@@ -515,6 +528,7 @@
 <script src="data/owners.js"></script>
 <script src="data/contracts.js"></script>
 <script src="data/faab.js"></script>
+<script src="data/records.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
