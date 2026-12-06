@@ -117,8 +117,8 @@ const HISTORY = {
     [6,"Alpha Slappa Bagga","Steve Miller","85-99-16"],
     [7,"The Eighters","Bob O'Brien","73-114-13"],
     [8,"Mr. Balloon Hands","Tim Vanderwist","102-90-8"],
-    [9,"Panik! At The Disco","D.J. Byers","71-118-11"],
-    [10,"Right in The Bumgarner","KZ & WC","78-110-12"],
+    [9,"Panik! At The Disco","Zak Hembree","71-118-11"],
+    [10,"Right in The Bumgarner","D.J. Byers","78-110-12"],
   ]},
   2016:{champ:"Josh Schechter",second:"Brad Ansec",third:"Jeremy Klein",standings:[
     [1,"Cory Lidle's Aviators","Josh Schechter","110-74-16"],
@@ -129,8 +129,8 @@ const HISTORY = {
     [6,"Stanton Like My Daddy","Michael Jacko","97-94-9"],
     [7,"Extra Large or Trumbo Sized","D.J. Byers","66-119-15"],
     [8,"Mr. Balloon Hands","Tim Vanderwist","97-96-7"],
-    [9,"Panik! At The Disco","KZ & WC","76-118-6"],
-    [10,"User Error","Zak Hembree","80-107-13"],
+    [9,"Panik! At The Disco","Zak Hembree","76-118-6"],
+    [10,"User Error","Bob O'Brien","80-107-13"],
   ]},
   2015:{champ:"Jeremy Klein",second:"Bob O'Brien",third:"Brad Ansec",standings:[
     [1,"Dickinson Baseball Club","Jeremy Klein","123-71-6"],
@@ -139,9 +139,9 @@ const HISTORY = {
     [4,"Stanton Like My Daddy","Michael Jacko","114-75-11"],
     [5,"Alpha Slappa Bagga","Steve Miller","102-91-7"],
     [6,"Goldman Sachs","Marzooq Momen","79-113-8"],
-    [7,"Josh Hamilton's Coke Dealer","Matt Lojewski","98-97-5"],
+    [7,"Josh Hamilton's Coke Dealer","D.J. Byers","98-97-5"],
     [8,"Mr. Ballon Hands","Tim Vanderwist","66-123-11"],
-    [9,"Panik! At The Disco","KZ & WC","87-108-5"],
+    [9,"Panik! At The Disco","Zak Hembree","87-108-5"],
     [10,"Cory Lidle's Aviators","Josh Schechter","66-119-15"],
   ]},
   2014:{champ:"Michael Jacko",second:"Bob O'Brien",third:"Marzooq Momen",standings:[

@@ -31,13 +31,17 @@ def canon_owner(owners):
 # ---------- flatten: one row per team per matchup ----------
 teams, rows = {}, []
 FIRST_SEASON = 2008  # league decision: the record book starts in 2008
+# Co-owned seasons count as one joint entry (league decision). Red Magic 2009-11 is already joint on the
+# History page; Goldman Sachs 2012-16 was co-owned by Matt and Marzooq until Matt went solo.
+JOINT = {(y, 'goldman sachs'): 'Matt Lojewski & Marzooq Momen' for y in range(2012, 2017)}
 for s in raw['seasons']:
     y = s['y']
     if y < FIRST_SEASON: continue
     hs = H.get(str(y))
     byname = {norm(r[1]): r[2] for r in hs['standings']} if hs else {}
     for t in s['teams']:
-        teams[(y, t['id'])] = {'owner': byname.get(norm(t['name'])) or canon_owner(t['owners']),
+        owner = JOINT.get((y, norm(t['name']))) or byname.get(norm(t['name'])) or canon_owner(t['owners'])
+        teams[(y, t['id'])] = {'owner': owner,
                                'team': ' '.join(t['name'].split())}
     for g in s['games']:
         for me, op, side in ((g['h'], g['a'], 'HOME'), (g['a'], g['h'], 'AWAY')):
@@ -188,7 +192,7 @@ def build(reg, nseas, po):
     alltime = sorted([{'owner': o, 'seasons': len(a['yrs']), 'span': f"{min(a['yrs'])}–{max(a['yrs'])}",
                        'mrec': f"{a['mw']}-{a['ml']}-{a['mt']}", 'crec': f"{a['cw']}-{a['cl']}-{a['ct']}",
                        'pct': f"{pct(a):.3f}".lstrip('0'), 'sw': a['sw'], 'swa': a['swa']}
-                      for o, a in own.items() if len(a['yrs']) >= min(3, nseas) and '&' not in o],
+                      for o, a in own.items() if len(a['yrs']) >= min(3, nseas)],
                      key=lambda x: -float(x['pct']))
 
     # ---------- streaks (consecutive regular-season matchups, carried across seasons) ----------
