@@ -705,8 +705,17 @@ background-color: var(--bg);
   .nav-dropdown-menu button.active { color: var(--red); }
     /* ── RECORD BOOK ──────────────────────────────────────────────── */
   .rb-sub { color: var(--grey); font-size: 0.86rem; margin-top: 0.45rem; line-height: 1.55; }
-  .rb-block { margin-bottom: 2.25rem; }
-  .rb-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+  .rb-block { margin-bottom: 2px; border: 1px solid var(--border); border-left: 3px solid transparent; background: var(--bg); transition: border-left-color 0.15s; }
+  .rb-block:hover, .rb-block.open { border-left-color: var(--red); }
+  .rb-block-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1rem; background: var(--bg2); border: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .rb-block-head:hover, .rb-block.open .rb-block-head { background: var(--bg3); }
+  .rb-chevron { color: var(--grey); font-size: 0.7rem; transition: transform 0.2s; flex-shrink: 0; }
+  .rb-block.open .rb-chevron { transform: rotate(180deg); }
+  .rb-block-body { display: none; padding: 1rem; }
+  .rb-block.open .rb-block-body { display: block; }
+  .rb-expand { font-size: 0.7rem; color: var(--grey); font-family: 'IBM Plex Mono', monospace; }
+  .rb-expand button { background: none; border: none; color: var(--grey2); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+  .rb-expand button:hover { color: var(--red2); }
   .rb-h { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 1.15rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; color: var(--white); }
   .rb-h span { color: var(--red); }
   .rb-note { font-size: 0.74rem; color: var(--grey); font-family: 'IBM Plex Mono', monospace; }

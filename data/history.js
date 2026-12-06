@@ -192,7 +192,7 @@ const HISTORY = {
     [9,"Mr. Balloon Hands","Tim Vanderwist","68-134-8"],
     [10,"Otis Amey","Brett Baskin","93-106-11"],
   ]},
-  2010:{champ:"Zak Hembree",second:"Michael Jacko",third:"Jeremy Klein",playoffs6:true,standings:[
+  2010:{champ:"Zak Hembree",second:"Michael Jacko",third:"Jeremy Klein",standings:[
     [1,"Junkyard Gang's Third Reich","Zak Hembree","119-86-15"],
     [2,"Sid the Sloth","Michael Jacko","117-87-16"],
     [3,"Did you see my new shirt?","Jeremy Klein","126-83-11"],
@@ -204,7 +204,7 @@ const HISTORY = {
     [9,"Pretty Boi Swag","Brad Ansec","76-134-10"],
     [10,"Mr. Ballon Hands","Tim Vanderwist","78-129-13"],
   ]},
-  2009:{champ:"Jeremy Klein",second:"???",third:"Josh Schechter",playoffs6:true,standings:[
+  2009:{champ:"Jeremy Klein",second:"Steve Miller",third:"Josh Schechter",standings:[
     [1,"Two Car Accident","Jeremy Klein","150-72-8"],
     [2,"April in the D","Steve Miller","131-87-12"],
     [3,"Cory Lidle's Aviators","Josh Schechter","128-93-9"],

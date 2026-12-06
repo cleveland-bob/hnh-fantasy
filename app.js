@@ -45,7 +45,7 @@ function buildHistory() {
     if (yr === 2020) c.innerHTML += eraDivider('20-Week → 18-Week Regular Season', 'Schedule shortened starting 2021 season');
     if (yr === 2017) c.innerHTML += eraDivider('AVG → OBP', 'Scoring format change after 2017 season');
     if (yr === 2013) c.innerHTML += eraDivider('Snake Draft → Auction', 'Format change after 2013 season');
-    if (yr === 2010) c.innerHTML += eraDivider('6 Playoff Teams → 4 Playoff Teams', 'Playoff field reduced after 2010 season');
+    if (yr === 2008) c.innerHTML += eraDivider('6 Playoff Teams → 4 Playoff Teams', 'Playoff field reduced after 2008 season');
 
     const champ = d.champ || (d.standings[0] && d.standings[0][2]) || 'Unknown';
     const champTeam = d.standings[0][1];
@@ -56,7 +56,7 @@ function buildHistory() {
     if (d.roto) notes.push('<span style="font-size:0.68rem;background:rgba(201,168,76,0.12);color:var(--gold);border:1px solid rgba(201,168,76,0.25);padding:0.12rem 0.45rem;border-radius:4px;font-weight:600">Roto format · COVID-19</span>');
     const noteHtml = notes.length ? `<div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.3rem">${notes.join('')}</div>` : '';
 
-    // Playoff cutoff: 6 teams for 2008-2011, 4 teams from 2012+
+    // Playoff cutoff: 6 teams in 2008 (playoffs6 flag), 4 teams from 2009 on (per ESPN brackets)
     const playoffCutoff = d.playoffs6 ? 6 : 4;
 
     const rows = d.standings.map(([rank, team, owner, record]) => {
@@ -1296,9 +1296,21 @@ const rbSeasonMeta = e => `${rbEsc(e.team)} · ${e.y} · ${e.rec} · ${e.wks} wk
 function rbCard(title, sub, body) {
   return `<div class="rb-card"><div class="rb-card-title"><span>${title}</span>${sub ? `<em>${sub}</em>` : ''}</div>${body}</div>`;
 }
-function rbBlock(title, note, inner) {
-  return `<div class="rb-block"><div class="rb-block-head"><div><div class="rb-h">${title}</div>${note ? `<div class="rb-note">${note}</div>` : ''}</div></div>${inner}</div>`;
+// Which sections are expanded; kept across filter changes. Single-week records start open.
+const rbOpen = { weekly: true };
+const RB_SECTIONS = ['weekly', 'seasons', 'playoffs', 'alltime', 'streaks', 'shame'];
+function rbBlock(id, title, note, inner) {
+  const open = !!rbOpen[id];
+  return `<div class="rb-block${open ? ' open' : ''}">
+    <button class="rb-block-head" aria-expanded="${open}" onclick="rbToggle('${id}')">
+      <div><div class="rb-h">${title}</div>${note ? `<div class="rb-note">${note}</div>` : ''}</div>
+      <span class="rb-chevron">▼</span>
+    </button>
+    <div class="rb-block-body">${inner}</div>
+  </div>`;
 }
+function rbToggle(id) { rbOpen[id] = !rbOpen[id]; buildRecordBook(); }
+function rbSetAll(open) { RB_SECTIONS.forEach(id => rbOpen[id] = open); buildRecordBook(); }
 function rbFilters(R) {
   const era = R.eras.find(e => e.id === rbEra);
   return `<div class="rb-filters">
@@ -1307,7 +1319,10 @@ function rbFilters(R) {
       ${R.eras.map(e => `<button class="filter-btn${e.id === rbEra ? ' active' : ''}" onclick="rbEra='${e.id}';buildRecordBook()">${rbEsc(e.label)}</button>`).join('')}
     </div>
     <div class="rb-filter-desc">${rbEsc(era.desc)} · ${era.matchups.toLocaleString()} matchups · pitching slots unchanged (2 P, 3 SP, 3 RP)</div>
-    <label class="rb-toggle"><input type="checkbox" ${rbIncludeLong ? 'checked' : ''} onchange="rbIncludeLong=this.checked;buildRecordBook()"> Include extended weeks (opening week, All-Star break) in single-week records</label>
+    <div class="rb-filter-row" style="justify-content:space-between">
+      <label class="rb-toggle"><input type="checkbox" ${rbIncludeLong ? 'checked' : ''} onchange="rbIncludeLong=this.checked;buildRecordBook()"> Include extended weeks (opening week, All-Star break) in single-week records</label>
+      <span class="rb-expand"><button onclick="rbSetAll(true)">Expand all</button> · <button onclick="rbSetAll(false)">Collapse all</button></span>
+    </div>
   </div>`;
 }
 function buildRecordBook() {
@@ -1355,17 +1370,17 @@ function buildRecordBook() {
   const pCards = P.weekly.map(w => rbCard(w.cat + (w.best === 'low' ? ' (lowest)' : ''), w.note, rbRows(w.list, pMeta)))
     .concat([P.blowouts.length && rbCard('Biggest playoff wins', '', gameRows(P.blowouts)),
              P.tiebreaks.length && rbCard('Won on the tiebreaker', 'tied on categories', gameRows(P.tiebreaks))]).filter(Boolean).join('');
-  const playoffBlock = P.finals.length ? rbBlock('Playoff <span>Records</span>',
+  const playoffBlock = P.finals.length ? rbBlock('playoffs', 'Playoff <span>Records</span>',
       'Winners bracket only. A game tied on categories goes to the team that advanced, or to the champion in the final.',
       finalsTable + pOwnTable +
       (pCards ? `<div class="rb-note" style="margin:1.4rem 0 0.7rem">Single-matchup bests from two-week playoff rounds (${P.twoWkSpan || '—'}); rounds before 2012 lasted one week.</div><div class="rb-grid">${pCards}</div>` : '')) : '';
 
   el.innerHTML = rbFilters(R) +
-    rbBlock('Single-Week <span>Records</span>', 'Best one-week matchup totals. Pitching ratios only count weeks that met the innings minimum.', `<div class="rb-grid">${weekly}</div>`) +
-    rbBlock('Season <span>Records</span>', 'Regular season only. Season lengths have ranged from 18 to 23 weeks.', `<div class="rb-grid">${seasons}</div>`) +
+    rbBlock('weekly', 'Single-Week <span>Records</span>', 'Best one-week matchup totals. Pitching ratios only count weeks that met the innings minimum.', `<div class="rb-grid">${weekly}</div>`) +
+    rbBlock('seasons', 'Season <span>Records</span>', 'Regular season only. Season lengths have ranged from 18 to 23 weeks.', `<div class="rb-grid">${seasons}</div>`) +
     playoffBlock +
-    rbBlock('All-Time <span>Owners</span>', 'Regular-season records, ranked by category win %.', at) +
-    rbBlock('Streaks, Sweeps &amp; <span>Rivalries</span>', 'Streaks carry over between seasons, but not across seasons the filter leaves out.', `<div class="rb-grid">${misc}</div>`) +
-    rbBlock('Hall of <span>Shame</span>', 'Worst single weeks, standard-length weeks only.', `<div class="rb-grid">${shame}</div>`);
+    rbBlock('alltime', 'All-Time <span>Owners</span>', 'Regular-season records, ranked by category win %.', at) +
+    rbBlock('streaks', 'Streaks, Sweeps &amp; <span>Rivalries</span>', 'Streaks carry over between seasons, but not across seasons the filter leaves out.', `<div class="rb-grid">${misc}</div>`) +
+    rbBlock('shame', 'Hall of <span>Shame</span>', 'Worst single weeks, standard-length weeks only.', `<div class="rb-grid">${shame}</div>`);
 }
 buildRecordBook();
