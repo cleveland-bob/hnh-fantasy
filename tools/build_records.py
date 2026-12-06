@@ -88,6 +88,13 @@ for s in raw['seasons']:
                            cw=me['w'], cl=me['l'], ct=me['ti'], s={int(k): v for k, v in me['s'].items()},
                            inel=set(me['inel']), owner=teams[(y, me['t'])]['owner'], team=teams[(y, me['t'])]['team'],
                            opp=teams[(y, op['t'])]['owner'], two_wk=y >= 2012))
+# roto seasons (2020) have no matchups; their champion still counts as a title
+ROTO = []
+for y, v in H.items():
+    if v.get('roto') and int(y) >= FIRST_SEASON:
+        st = v['standings']
+        ROTO.append({'y': int(y), 'champ': st[0][2], 'team': st[0][1], 'pts': st[0][3].replace('pts', ''),
+                     'runner': st[1][2], 'runnerPts': st[1][3].replace('pts', '')})
 # sanity: every final winner must match the champions list
 for r in po:
     if r['rnd'] == 'Final' and r['res'] == 'W':
@@ -138,7 +145,7 @@ CATS = [  # id, label, higher-is-better, era note
     (53, 'Wins', True, None), (57, 'Saves', True, None), (48, 'Strikeouts', True, None),
     (47, 'ERA', False, None), (41, 'WHIP', False, None)]
 
-def build(reg, nseas, po):
+def build(reg, nseas, po, roto):
     std = [r for r in reg if r['wtype'] == 'std']
     nonshort = [r for r in reg if r['wtype'] != 'short']
     weekly = []
@@ -251,13 +258,19 @@ def build(reg, nseas, po):
     for r in sorted((r for r in po if r['rnd'] == 'Final' and r['res'] == 'W'), key=lambda r: -r['y']):
         finals.append({'y': r['y'], 'champ': r['owner'], 'team': r['team'], 'score': f"{r['cw']}-{r['cl']}-{r['ct']}",
                        'runner': r['opp'], 'tb': r['tb']})
-    pown = collections.defaultdict(lambda: {'apps': set(), 'w': 0, 'l': 0, 'finals': 0, 'titles': 0})
+    for r in roto:
+        finals.append({'y': r['y'], 'champ': r['champ'], 'team': r['team'], 'score': f"{r['pts']} pts",
+                       'runner': r['runner'], 'runnerPts': r['runnerPts'], 'tb': False, 'roto': True})
+    finals.sort(key=lambda f: -f['y'])
+    pown = collections.defaultdict(lambda: {'apps': set(), 'w': 0, 'l': 0, 'finals': 0, 'titles': 0, 'roto': 0})
     for r in po:
         a = pown[r['owner']]; a['apps'].add(r['y']); a['w' if r['res'] == 'W' else 'l'] += 1
         if r['rnd'] == 'Final':
             a['finals'] += 1
             if r['res'] == 'W': a['titles'] += 1
-    powners = sorted(({'owner': o, 'apps': len(a['apps']), 'rec': f"{a['w']}-{a['l']}", 'finals': a['finals'], 'titles': a['titles'],
+    for r in roto:
+        a = pown[r['champ']]; a['titles'] += 1; a['roto'] += 1
+    powners = sorted(({'owner': o, 'apps': len(a['apps']), 'rec': f"{a['w']}-{a['l']}", 'finals': a['finals'], 'titles': a['titles'], 'roto': a['roto'],
                        'pct': f"{a['w'] / (a['w'] + a['l']):.3f}".lstrip('0') if a['w'] + a['l'] else '-'}
                       for o, a in pown.items()), key=lambda x: (-x['titles'], -x['finals'], -x['apps'], x['owner']))
     blow = sorted((r for r in po if r['res'] == 'W'), key=lambda r: (-(r['cw'] - r['cl']), -r['y']))
@@ -280,8 +293,8 @@ def build(reg, nseas, po):
 # ---------- roster eras (starting lineup slots from ESPN settings) ----------
 ERAS = [  # button order on the page
     {'id': 'all', 'label': 'All eras', 'years': None, 'desc': 'Every season since 2008'},
-    {'id': 'e15', 'label': 'Modern Era', 'years': [*range(2014, 2018), *range(2021, 2100)],
-     'desc': '2014–2017 & 2021–present · 15 hitters: C, 1B, 2B, 3B, SS, CI, MI, IF, 5 OF, 2 UTIL'},
+    {'id': 'e15', 'label': 'Modern Era', 'years': [*range(2014, 2018), *range(2020, 2100)],  # 2020 (roto) had this lineup
+     'desc': '2014–2017 & 2020–present · 15 hitters: C, 1B, 2B, 3B, SS, CI, MI, IF, 5 OF, 2 UTIL'},
     {'id': 'e16', 'label': 'Two Catcher Era', 'years': range(2018, 2020),
      'desc': '2018–2019 · 16 hitters: the Modern Era lineup plus a 2nd C'},
     {'id': 'e13', 'label': 'Early Era', 'years': range(2008, 2014),
@@ -292,7 +305,7 @@ books = {}
 for era in ERAS:
     pick = (lambda rs: rs) if era['years'] is None else (lambda rs: [r for r in rs if r['y'] in era['years']])
     sub = pick(reg)
-    books[era['id']] = build(sub, len({r['y'] for r in sub}), pick(po))
+    books[era['id']] = build(sub, len({r['y'] for r in sub}), pick(po), pick(ROTO))
 out = {
     'built': raw.get('pulled', '')[:10],
     'eras': [{k: e[k] for k in ('id', 'label', 'desc')} | {'span': books[e['id']]['span'], 'matchups': books[e['id']]['matchups']} for e in ERAS],
