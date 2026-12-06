@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Half-n-Half Baseball</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<nav>
+  <div class="nav-logo" onclick="showPage('home',document.querySelector('.nav-links button'))">⚾ Half-n-<span>Half</span></div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-links" id="navLinks">
+    <button class="active" onclick="showPage('home',this)">Home</button>
+    <button onclick="showPage('about',this)">About</button>
+    <button onclick="showPage('history',this)">History</button>
+    <button onclick="showPage('owners',this)">Owners</button>
+    <button onclick="showPage('constitution',this)">Constitution</button>
+    <div class="nav-dropdown" id="vaultDropdownWrap">
+      <button onclick="showPage('vault', document.querySelector('#vaultDropdownWrap button'))">DA VAULT ▾</button>
+      <div class="nav-dropdown-menu">
+        <button onclick="showPage('vault',this)">DA VAULT</button>
+        <button onclick="showPage('faab',this)">FAAB History</button>
+      </div>
+    </div>
+    <button onclick="showPage('keepersalary',this)">Player Salary Tool</button>
+    <button onclick="showPage('trades',this)">Trade Machine</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero-bg"></div><div class="hero-grid"></div>
+  <div class="hero">
+    <div class="hero-badge">Established 2006</div>
+    <h1>HALF-N-HALF<span class="line2">FANTASY BASEBALL</span></h1>
+    <p class="hero-sub">The greatest fantasy league ever conceived.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="num">21</span><span class="lbl">Seasons</span></div>
+      <div class="hero-stat"><span class="num">10</span><span class="lbl">Teams</span></div>
+      <div class="hero-stat"><span class="num">1</span><span class="lbl">Long Awaited Website</span></div>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-gold" onclick="showPage('about',document.querySelectorAll('.nav-links button')[2])">About</button>
+      <button class="btn-outline" onclick="showPage('vault',document.querySelectorAll('.nav-links button')[5])">DA VAULT</button>
+    </div>
+    <div class="owners-strip" id="heroOwnersList"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+
+<div id="page-about" class="page">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag">Est. 2006</span>
+      <h2 class="section-title">About <span>the League</span></h2>
+    </div>
+    <div style="max-width:640px;margin:3rem auto 0;text-align:left">
+      <p style="font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:400;color:var(--white);line-height:1.75;margin-bottom:1.75rem">
+        Half-n-Half Fantasy Baseball was founded in <span style="color:var(--gold)">2006</span> by 8th graders at Solon Middle School as an 8 team league hosted on Yahoo.
+      </p>
+      <p style="font-size:0.97rem;color:var(--grey2);line-height:1.9;margin-bottom:1.75rem">
+        In the 20 years since, it has grown and evolved into a cherished part of every baseball season.
+      </p>
+      <p style="font-size:0.97rem;color:var(--grey2);line-height:1.9;margin-bottom:2.5rem">
+        This site is a living document to the past, present, and future of the league.
+      </p>
+      <div style="border-top:1px solid var(--border);padding-top:2rem">
+        <p style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;font-style:italic;color:var(--gold);letter-spacing:0.02em">
+          Half-n-Half, long may she reign.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-history" class="page">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag">Since 2006</span>
+      <h2 class="section-title">League <span>History</span></h2>
+      <p style="color:var(--grey);font-size:0.86rem;margin-top:0.45rem">Click any year to expand full standings.</p>
+    </div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- OWNERS -->
+<div id="page-owners" class="page">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag">Franchise Files</span>
+      <h2 class="section-title">League <span>Owners</span></h2>
+    </div>
+    <div id="ownersList"></div>
+    <div style="margin-top:3.5rem">
+       <div class="section-header" style="margin-bottom:1.5rem">
+         <h2 class="section-title" style="font-size:1.8rem">Past <span>Ownership</span></h2>
+       </div>
+      <div id="memoriamList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONSTITUTION -->
+<div id="page-constitution" class="page">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag">League Governance</span>
+      <h2 class="section-title">League <span>Constitution</span></h2>
+    </div>
+    <div class="constitution-wrap">
+      <div class="last-updated">📄 Half-n-Half Fantasy Baseball League Constitution · 2025 Edition</div>
+      <div class="last-updated">📄 Half-n-Half Fantasy Baseball League Constitution · 2025 Edition</div>
+      <div class="const-toc">
+        <h3>Jump to Article</h3>
+        <div class="toc-links">
+          <a class="toc-link" href="#art1">I. The Auction</a>
+          <a class="toc-link" href="#art2">II. Roster Composition</a>
+          <a class="toc-link" href="#art3">III. Keepers</a>
+          <a class="toc-link" href="#art4">IV. FAAB</a>
+          <a class="toc-link" href="#art5">V. Trades</a>
+          <a class="toc-link" href="#art6">VI. Regular Season</a>
+          <a class="toc-link" href="#art7">VII. Playoffs</a>
+          <a class="toc-link" href="#art8">VIII. Prize Money</a>
+          <a class="toc-link" href="#art9">IX. Commissioner</a>
+        </div>
+      </div>
+
+      <p style="font-size:0.91rem;line-height:1.85;color:rgba(245,240,232,0.82);margin-bottom:2rem">This constitution details the rules and procedures of the <span class="hl">Half-n-Half Fantasy Baseball League</span>. Half-n-Half is a <span class="hl">10-team mixed league</span> with traditional <span class="hl">5x5 scoring</span> (the league will switch to using W+QS instead of wins pending the availability of that category in the ESPN fantasy software). Half-n-Half observes the ESPN "Undroppables" list for waivers and free agency.</p>
+
+      <div class="const-article" id="art1">
+        <h2><span class="art-num">ART. I</span> The Auction</h2>
+        <ol>
+          <li>Teams will be required to roster <span class="hl">30 players</span> within a <span class="hl">$300 auction cap</span>. Teams will each take turns nominating a player, and the player will be awarded to the highest bidding team. Teams may only bid to the point where they can fill out their rosters with <span class="hl">$1 players</span>.</li>
+        </ol>
+      </div>
+
+      <div class="const-article" id="art2">
+        <h2><span class="art-num">ART. II</span> Roster Composition</h2>
+        <ol>
+          <li>Each team has <span class="hl">30 roster slots</span>.</li>
+          <li>Each team will have the following hitter slots: <span class="hl">C, 1B, 2B, 3B, SS, CI, MI, IF, OF, OF, OF, OF, OF, UTIL and UTIL</span>.</li>
+          <li>Each team will have the following pitcher slots: <span class="hl">SP, SP, SP, RP, RP, RP, P, P</span>.</li>
+          <li>Each team will have <span class="hl">seven bench slots</span>.</li>
+          <li>Each team will have seven bench slots. Each team will have <span class="hl">five IL slots</span>.</li>
+          <li>Teams must be able to field a complete roster at all times (e.g. teams cannot have less than three relief pitchers on the roster and must have at least one catcher at a given time).</li>
+          <li>One bench slot must be filled by hitters.
+            <ol type="a">
+              <li>If a team does not have one bench hitter or cannot field a complete roster, the commissioner reserves the right to drop the last player added by the team and add the top free agent by Ownership Percentage to ensure the roster is in compliance.</li>
+              <li>If a player qualifies as both a hitter and pitcher, the owner must have an additional bench hitter on his roster if he is using the dual eligible player as a pitcher in his active lineup.</li>
+            </ol>
+          </li>
+          <li>Because there are ten rosters to track, it is the responsibility of the entire league to enforce these rules. The commissioner will do his best to track every roster, but he cannot be expected to do so every day.</li>
+          <li>Each team is responsible to check the roster of the team he is playing for any roster violations. If he finds a rule is being broken, he would then contact the commissioner immediately.</li>
+          <li>The commissioner reserves the right to levy discipline as necessary for illegal rosters that impact team records. Because the website offers limited tools for roster controls, the commissioner reserves the right to enforce discipline up to and including placing a transaction embargo on a team and changing team records if it is found a team won certain categories using an illegal roster.</li>
+          <li>If a team locks in an illegal roster in the playoffs, the commissioner reserves the right to dock the team <span class="hl">$30</span> in the following season's auction per infraction.</li>
+        </ol>
+      </div>
+
+      <div class="const-article" id="art3">
+        <h2><span class="art-num">ART. III</span> Keepers</h2>
+        <ol>
+          <li>Each team may carry a maximum of <span class="hl">six keeper contracts</span> at a time.</li>
+          <li>Keeper contracts are to be awarded <span class="hl">one week prior to the draft by 8:00 PM ET</span>.
+            <ol type="a">
+              <li>Teams can submit their keeper contracts multiple times prior to the deadline, with the Commissioner taking the last submission as final.</li>
+              <li>All players not awarded a keeper contract during this time window, or previously signed to a keeper contract, are released into the general player pool prior to the auction.</li>
+            </ol>
+          </li>
+          <li>Keeper contracts are to be submitted to the league message board. The timestamp on the post will be used to confirm it falls within the keeper contract window.</li>
+          <li>If a team submits an invalid keeper contract for a player, the contract will be voided and they will not keep the player.</li>
+          <li>Keeper contracts are structured based on the player's auction value from the previous season.</li>
+          <li>Players that are not selected during the previous auction and are added by the keeping team prior to the trade deadline are given a salary of <span class="hl">$7</span> for keeper purposes only.
+            <ol type="a">
+              <li>The salaries for these players for trades is <span class="hl">$1</span>.</li>
+            </ol>
+          </li>
+          <li>Players that are not selected during the previous season's auction and are added by the keeping team after the trade deadline are given a salary of <span class="hl">$10</span> for keeper purposes only.</li>
+          <li>Players that are selected during the previous season's auction for a salary of less than $7 and are subsequently dropped by their team are given a salary of <span class="hl">$7</span> for keeper purposes only if they are added by the keeping team prior to the trade deadline.</li>
+          <li>Players that are selected during the previous season's auction for a salary of less than $10 and are subsequently dropped by their team are given a salary of <span class="hl">$10</span> for keeper purposes only if they are added by the keeping team after the trade deadline.</li>
+          <li>Players that are selected during the previous season's auction for a salary of $7 or more, are dropped, then added by a team prior to the trade deadline maintain their auction salary for keeper purposes.</li>
+          <li>Players that are selected during the previous season's auction for a salary of $10 or more, are dropped, then added after the trade deadline maintain their auction salary for keeper purposes.</li>
+          <li>No team can keep a player that was added or dropped upon conclusion of the regular season.</li>
+          <li>Players that are selected during the auction and subsequently dropped and added via FAAB by the second FAAB period they are available retain their auction salary for keeper and trade purposes.</li>
+          <li>Players may be awarded one of the following structures of keeper contracts with the increases coming on top of the player's initial auction salary:
+            <ol type="a">
+              <li>A <span class="hl">one-year contract</span> for a $10 increase.</li>
+              <li>A <span class="hl">two-year contract</span> with a $8 increase each season.</li>
+              <li>A <span class="hl">three-year contract</span> with a $5 increase each season.</li>
+              <li>A <span class="hl">four-year contract</span> with a $4 increase each season.</li>
+              <li>A <span class="hl">five-year contract</span> with a $3 increase each season.</li>
+            </ol>
+          </li>
+          <li>Keeper contracts will be maintained by the commissioner. A document containing all keeper contracts will be made available via the message board on the league homepage.</li>
+          <li>Players under keeper contract must be <span class="hl">rostered by the team at all times</span>.</li>
+          <li>Keeper contracts are automatically voided if the player passes away.</li>
+          <li>If a player retires under a keeper contract, his contract still counts against the owner's auction budget.
+            <ol type="a">
+              <li>The Commissioner will use a 'proxy player', i.e. a player who is highly unlikely to be owned but is still in the ESPN system, to carry the auction dollars owed to the retired player.</li>
+              <li>The owner can cut the 'proxy player' after the draft.</li>
+            </ol>
+          </li>
+          <li>A player is considered retired upon an official announcement made by said player as reported by at least two reputable news sources.</li>
+          <li>Keeper contracts are <span class="hl">transferable in trades</span>.</li>
+          <li>A team can file a special petition request with the commissioner to drop a player under a keeper contract. Upon receiving the request the commissioner will submit the request to a league vote, which will require a <span class="hl">supermajority vote</span> to release the team from the contract.</li>
+        </ol>
+      </div>
+
+      <div class="const-article" id="art4">
+        <h2><span class="art-num">ART. IV</span> Free Agent Acquisition Budget (FAAB)</h2>
+        <ol>
+          <li>Teams are permitted to add players daily via a Free Agent Acquisition Budget (FAAB).</li>
+          <li>Teams will be given a <span class="hl">$200 budget</span> to use to add players.</li>
+          <li>Each team's remaining budget at the end of the season will carry over into the playoffs.</li>
+          <li>Teams can make zero-dollar bids.</li>
+          <li>The deadline to submit a FAAB claim is <span class="hl">11 AM ET each day</span>.</li>
+          <li>There is a limit of <span class="hl">7 transactions per seven-day matchup period</span>, scaling up or down depending on the number of days in a matchup period.</li>
+          <li>If a team makes a transaction that results in an illegal lineup, the Commissioner will make a transaction to put the team back in compliance with the roster rules. The violating team will not be refunded the transaction against the transaction limit for the transaction that resulted in an illegal lineup, but they will not be charged for a transaction against the transaction limit for the Commissioner's transaction to correct the roster violation.</li>
+          <li>Teams will carry over any leftover auction dollars to their budget.</li>
+          <li>Teams are <span class="hl">not permitted to trade FAAB dollars</span>.</li>
+          <li>No team may add a player to its roster after the conclusion of the playoffs.</li>
+          <li>Salary inheritance is <span class="hl">two FAAB periods</span> (i.e., a team inherits a player's salary for keeper / trade purposes if added by the second FAAB period they are available).</li>
+        </ol>
+      </div>
+
+      <div class="const-article" id="art5">
+        <h2><span class="art-num">ART. V</span> Trades</h2>
+        <ol>
+          <li>Trades can be made during the season between the draft and the trade deadline. The trade deadline is the <span class="hl">Wednesday the day after the All Star Game at 6 pm ET</span>. Trades on this day get processed immediately. Teams can also make trades after the playoffs end until the keeper deadline.</li>
+          <li>Teams cannot make trades between the keeper deadline and the auction.</li>
+          <li>During the season, measured from the end of the auction to the trade deadline, teams cannot acquire more than <span class="hl">$15 in salary from a single team</span> within a rolling three-week period.</li>
+          <li>Teams cannot trade more than <span class="hl">10 players</span> between themselves over a rolling three-week period.</li>
+          <li>Players that are selected at auction and are not dropped during the season hold their auction value for trade purposes.</li>
+          <li>Players who are selected at auction, dropped during the season, and re-added to a team via FAAB more than two FAAB cycles after they are dropped have a <span class="hl">$1 salary</span> for trade purposes.</li>
+          <li>Players not selected during the auction have a salary of <span class="hl">$1</span> for trade purposes.</li>
+          <li>During the offseason, teams can make trades without the above restrictions.</li>
+          <li>During the offseason, teams with six keepers cannot make trades unless they are <span class="hl">trading away at least one keeper contract</span>.</li>
+          <li>New owners to the league will face a <span class="hl">one-year probationary period</span> where their trades are subject to league vote for approval, with a simple majority needed to veto a trade.</li>
+          <li>Trades are subject to commissioner review before they become official.</li>
+          <li>Trades are subject to a review period consisting of <span class="hl">one "roster lock"</span> before the commissioner can approve them.</li>
+        </ol>
+      </div>
+
+      <div class="const-article" id="art6">
+        <h2><span class="art-num">ART. VI</span> Regular Season</h2>
+        <ol>
+          <li>The regular season consists of between <span class="hl">18 weeks</span>. Each team will play each other twice, with 8 weeks in-between matchups.</li>
+          <li>Each week each team plays another team with the final score being derived from the ten categories in the traditional 5x5 scoring system (swapping AVG for OBP), with each category counting as a win, loss, or tie.</li>
+          <li>Each team is allowed a maximum of <span class="hl">13 games started</span> from starting pitchers each week, allowing for more or less depending on the length of the week.
+            <ol type="a">
+              <li>If a team exceeds this value, it will continue to accrue pitching stats for the rest of the day, but will not earn any pitching stats accrued by starting pitchers starting the following day and lasting until the end of the week.</li>
+            </ol>
+          </li>
+          <li>Each team will be required to reach a <span class="hl">Pitcher Innings Minimum of 15 innings</span> each week, allowing for more or less depending on the length of the week.
+            <ol type="a">
+              <li>If a team does not reach this number they will automatically lose the ERA and WHIP categories.</li>
+            </ol>
+          </li>
+          <li>The teams with the <span class="hl">top four records</span> will make the playoffs.</li>
+          <li>The playoff-seeding tiebreaker is head-to-head record, followed by roto standings, followed by a coin flip.</li>
+        </ol>
+      </div>
+
+      <div class="const-article" id="art7">
+        <h2><span class="art-num">ART. VII</span> Playoffs</h2>
+        <ol>
+          <li>The playoffs will be a <span class="hl">four-team single elimination bracket</span>.</li>
+          <li>Each match during the playoffs will be <span class="hl">two weeks long</span>.</li>
+          <li>Assuming ESPN Software allows, the <span class="hl">1st seed</span> upon conclusion of the regular season may choose their first round opponent between the regular season 3rd seed and regular season 4th seed. Decision of the 1st seed must be communicated to the commissioner on the last day of the regular season to allow for a reasonable amount of time to adjust playoff matchups; otherwise, the matchups will default to the standard 1 vs. 4, 2 vs. 3.</li>
+          <li>Ties will be awarded to the team with the higher seed.</li>
+          <li>Playoff games will follow the same acquisition/games started rules as regular season games, but the limits are doubled to allow for two-week matchups. This includes the transaction limit (<span class="hl">7 to 14</span>), games started limit (<span class="hl">13 to 26</span>), and innings minimum (<span class="hl">15 to 30</span>).</li>
+        </ol>
+      </div>
+
+      <div class="const-article" id="art8">
+        <h2><span class="art-num">ART. VIII</span> Prize Money</h2>
+        <ol>
+          <li>League entry fee will be <span class="hl">$500</span>.</li>
+          <li>The winner of the league playoffs will receive <span class="hl">$3,000</span> of the total prize money.</li>
+          <li>Second place will receive <span class="hl">$1,000</span> of the total prize money.</li>
+          <li>Third place will receive <span class="hl">$500</span> of the total prize money.</li>
+          <li>Fourth place will receive <span class="hl">$500</span> of the total prize money.</li>
+        </ol>
+      </div>
+
+      <div class="const-article" id="art9">
+        <h2><span class="art-num">ART. IX</span> Commissioner &amp; Owner Rights</h2>
+        <ol>
+          <li>The commissioner reserves the right to make immediately necessary adjustments to the league settings within the guidelines set out in this constitution.</li>
+          <li>An owner may be voted out of the league upon a <span class="hl">unanimous league vote</span> at the league's annual winter meetings.</li>
+          <li>The league requires a <span class="hl">quorum of seven members</span> in order to vote on changes to the league constitution.</li>
+          <li>All rule changes will be voted on between all members, or, if not all league members are available, a quorum of league members, with changes requiring a simple majority. If a vote results in tie, a revote can be taken after further deliberations. If a tie persists, then the status quo will remain.</li>
+          <li>If an issue arises outside of the guidelines set forth in this constitution, the commissioner will make a ruling as he sees fit and with input from all league members.</li>
+        </ol>
+      </div>
+        </div>
+  </div>
+</div>
+
+
+<!-- FAAB HISTORY -->
+<div id="page-faab" class="page">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag">Since 2023</span>
+      <h2 class="section-title">Historical <span>FAAB Days</span></h2>
+      <p style="color:var(--grey);font-size:0.86rem;margin-top:0.45rem">Opening day FAAB results for each season. Click any year to expand.</p>
+    </div>
+    <div id="faabList"></div>
+  </div>
+</div>
+
+<!-- VAULT -->
+<div id="page-vault" class="page">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag">Contract Archive</span>
+      <h2 class="section-title">DA <span>VAULT</span></h2>
+      <p style="color:var(--grey);font-size:0.86rem;margin-top:0.45rem">Complete league keeper contract history. Data errors may occur — source of truth remains the <a href="https://docs.google.com/spreadsheets/d/1vAJ59Ur-ke3mI6Az-jdd9KZarJzSzIpyCTYnzpF6MRE/edit?gid=0#gid=0" target="_blank" style="color:var(--gold);text-decoration:underline;text-underline-offset:2px">google sheet</a> for now.</p>
+
+    </div>
+    <div class="vault-tabs">
+      <button class="vault-tab active" onclick="vaultTab('timeline',this)">📅 Timeline</button>
+      <button class="vault-tab" onclick="vaultTab('explorer',this)">📋 Payroll by Season</button>
+      <button class="vault-tab" onclick="vaultTab('search',this)">🔍 Player Search</button>
+      <div style="display:inline-flex;align-items:center;gap:0.35rem;border:1px solid rgba(201,168,76,0.3);border-radius:8px;padding:0.25rem 0.4rem;position:relative">
+        <span style="position:absolute;top:-0.55rem;left:50%;transform:translateX(-50%);font-size:0.55rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);background:var(--navy2);padding:0 0.35rem;font-weight:700">Beta</span>
+        <button class="vault-tab" onclick="vaultTab('trades',this)">🔄 Trade Log</button>
+        <button class="vault-tab" onclick="vaultTab('treetab',this)">🌳 Trade Trees</button>
+      </div>
+    </div>
+
+    <div id="vault-timeline" class="vault-panel active">
+      <div class="tl-key">
+        <div class="tl-key-item"><span class="tl-cell tl-new">$00</span> New contract</div>
+        <div class="tl-key-item"><span class="tl-cell tl-oneyear">$00</span> 1-year contract</div>
+        <div class="tl-key-item"><span class="tl-cell tl-cont">$00</span> Continuing</div>
+        <div class="tl-key-item"><span class="tl-cell tl-final">$00</span> Final year</div>
+        <div class="tl-key-item"><span class="tl-cell tl-renewal">$00</span> Renewal</div>
+        <div class="tl-key-item"><span class="tl-cell tl-traded-out">→ Out</span> Traded away</div>
+        <div class="tl-key-item"><span class="tl-cell tl-trade-in">← Name</span> Acquired from</div>
+      </div>
+      <div class="timeline-owner-select" id="tlOwnerBtns"></div>
+      <div id="tlTableWrap" class="timeline-wrap"></div>
+    </div>
+
+    <div id="vault-search" class="vault-panel">
+      <div class="player-search-wrap">
+        <span class="player-search-icon">🔍</span>
+        <input class="player-search-input" id="playerSearchInput" placeholder="Search any player..." oninput="searchPlayers(this.value)">
+      </div>
+      <div class="player-results" id="playerSearchResults"></div>
+    </div>
+
+    <div id="vault-explorer" class="vault-panel">
+      <div class="timeline-owner-select" style="margin-bottom:1.25rem" id="explorerEraChips"></div>
+      <div id="explorerBlocks"></div>
+    </div>
+
+    <div id="vault-treetab" class="vault-panel">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;text-align:center;gap:1rem">
+        <div style="font-size:2.5rem">🌳</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--white)">Coming Soon</div>
+        <div style="color:var(--grey);font-size:0.84rem;max-width:380px;line-height:1.6">Trade Trees are under construction. Check back soon to explore how players moved across franchises over the years.</div>
+      </div>
+    </div>
+
+    <div id="vault-trades" class="vault-panel">
+      <div class="trade-log-filters" id="tradeLogFilters"></div>
+      <div id="tradeLogEntries"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER SALARY TOOL -->
+<div id="page-keepersalary" class="page">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag">Know Your Numbers</span>
+      <h2 class="section-title">Player <span>Salary Tool</span></h2>
+      <p style="color:var(--grey);font-size:0.86rem;margin-top:0.45rem">Calculate trade salary or keeper base salary for any player, since you morons can't figure this out on your own.</p>
+    </div>
+    <div class="salary-wizard">
+      <div class="wizard-col" style="max-width:520px">
+        <div class="q-step">
+          <label>What are you calculating?</label>
+          <select id="p-purpose" onchange="calcPlayerSalary()">
+            <option value="">Select...</option>
+            <option value="trade">Trade salary</option>
+            <option value="keeper">Keeper base salary</option>
+          </select>
+        </div>
+        <div class="q-step" id="p-q1" style="display:none">
+          <label>Was the player selected at auction?</label>
+          <select id="p-drafted" onchange="calcPlayerSalary()">
+            <option value="">Select...</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <div class="q-step" id="p-q-sal" style="display:none">
+          <label>Auction salary ($)</label>
+          <input type="number" id="p-sal" min="1" max="300" placeholder="e.g. 25" oninput="calcPlayerSalary()">
+        </div>
+        <div class="q-step" id="p-q2" style="display:none">
+          <label>Held continuously since auction day?</label>
+          <select id="p-held" onchange="calcPlayerSalary()">
+            <option value="">Select...</option>
+            <option value="yes">Yes</option>
+            <option value="no">No — dropped at some point</option>
+          </select>
+        </div>
+        <div class="q-step" id="p-q-faab" style="display:none">
+          <label>Spent more than 2 FAAB periods on waivers?</label>
+          <select id="p-faab" onchange="calcPlayerSalary()">
+            <option value="">Select...</option>
+            <option value="yes">Yes (&gt;2 FAAB periods)</option>
+            <option value="no">No (2 or fewer)</option>
+          </select>
+        </div>
+        <div class="q-step" id="p-q-when" style="display:none">
+          <label>When was the player added to your roster?</label>
+          <select id="p-when" onchange="calcPlayerSalary()">
+            <option value="">Select...</option>
+            <option value="before">Before trade deadline</option>
+            <option value="after">After trade deadline</option>
+          </select>
+        </div>
+        <div class="salary-result" id="player-sal-result" style="display:none"></div>
+        <button onclick="resetPlayerSalary()" style="margin-top:1rem;background:none;border:1px solid var(--border);color:var(--grey);padding:0.4rem 1rem;border-radius:6px;cursor:pointer;font-size:0.8rem">↺ Reset</button>
+      </div>
+    </div>
+    <div style="margin-top:2rem">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1rem">Contract Cost Reference</h3>
+      <p style="font-size:0.82rem;color:var(--grey);margin-bottom:1rem">Annual salary increase on top of base salary, by contract length:</p>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+        <div style="background:var(--navy2);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1.1rem;text-align:center;flex:1;min-width:80px">
+          <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--gold)">+$10</div>
+          <div style="font-size:0.7rem;color:var(--grey);text-transform:uppercase;letter-spacing:0.07em;margin-top:0.2rem">1-Year</div>
+        </div>
+        <div style="background:var(--navy2);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1.1rem;text-align:center;flex:1;min-width:80px">
+          <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--gold)">+$8</div>
+          <div style="font-size:0.7rem;color:var(--grey);text-transform:uppercase;letter-spacing:0.07em;margin-top:0.2rem">2-Year</div>
+        </div>
+        <div style="background:var(--navy2);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1.1rem;text-align:center;flex:1;min-width:80px">
+          <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--gold)">+$5</div>
+          <div style="font-size:0.7rem;color:var(--grey);text-transform:uppercase;letter-spacing:0.07em;margin-top:0.2rem">3-Year</div>
+        </div>
+        <div style="background:var(--navy2);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1.1rem;text-align:center;flex:1;min-width:80px">
+          <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--gold)">+$4</div>
+          <div style="font-size:0.7rem;color:var(--grey);text-transform:uppercase;letter-spacing:0.07em;margin-top:0.2rem">4-Year</div>
+        </div>
+        <div style="background:var(--navy2);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1.1rem;text-align:center;flex:1;min-width:80px">
+          <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--gold)">+$3</div>
+          <div style="font-size:0.7rem;color:var(--grey);text-transform:uppercase;letter-spacing:0.07em;margin-top:0.2rem">5-Year</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRADE MACHINE -->
+<div id="page-trades" class="page">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag">Half-n-Half Official Rules</span>
+      <h2 class="section-title">Trade <span>Machine</span></h2>
+      <p style="color:var(--grey);font-size:0.86rem;margin-top:0.45rem">Honestly excel is probably easier but what fantasy site would be complete without a trade machine?</p>
+    </div>
+    <div style="margin-top:1.75rem">
+      <div class="trade-container">
+        <div class="trade-side">
+          <h3>Your Team — Sending</h3>
+          <div class="trade-input-row">
+            <label>Players Being Sent</label>
+            <div id="rows-a" class="player-rows"></div>
+            <button class="add-player-btn" onclick="addPlayerRow('rows-a')">+ Add Player</button>
+          </div>
+        </div>
+        <div class="trade-arrow"><div class="arrow-icon">⇄</div></div>
+        <div class="trade-side">
+          <h3>Their Team — Receiving</h3>
+          <div class="trade-input-row">
+            <label>Players Being Received</label>
+            <div id="rows-b" class="player-rows"></div>
+            <button class="add-player-btn" onclick="addPlayerRow('rows-b')">+ Add Player</button>
+          </div>
+        </div>
+      </div>
+      <div class="salary-summary" id="salarySummary">
+        <div class="sal-sum-side">
+          <span class="sal-sum-label">Your Team Sending</span>
+          <span class="sal-sum-val" id="sumA">$0</span>
+        </div>
+        <div class="sal-sum-net" id="salNet">
+          <span class="sal-net-label">Net Difference</span>
+          <span class="sal-net-val" id="sumNet">$0</span>
+        </div>
+        <div class="sal-sum-side">
+          <span class="sal-sum-label">Their Team Sending</span>
+          <span class="sal-sum-val" id="sumB">$0</span>
+        </div>
+      </div>
+      <div class="trade-flags">
+        <h3>Trade Context Rules</h3>
+        <div style="font-size:0.82rem;color:var(--grey);line-height:1.8;display:flex;flex-direction:column;gap:0.35rem">
+          <div>📅 <strong style="color:var(--white)">In-season:</strong> Cannot acquire more than <strong style="color:var(--gold)">$15 net salary difference</strong> from one team in a rolling 3-week window. No more than <strong style="color:var(--gold)">10 players</strong> between two teams in the same window.</div>
+          <div>🏆 <strong style="color:var(--white)">Offseason:</strong> No salary cap restriction. Teams with <strong style="color:var(--gold)">6 keepers must trade away ≥1 keeper contract</strong> to make any trade.</div>
+          <div>🆕 <strong style="color:var(--white)">Probationary owners:</strong> Any trade involving a first-year owner is posted for a <strong style="color:var(--gold)">simple-majority veto vote</strong> before processing.</div>
+          <div>📋 <strong style="color:var(--white)">All trades</strong> require Commissioner review and one roster-lock period before going live.</div>
+        </div>
+      </div>
+      <button class="evaluate-btn" onclick="evaluateTrade()">⚾ CHECK TRADE LEGALITY</button>
+      <div class="trade-result" id="tradeResult"></div>
+    </div>
+  </div>
+</div>
+
+<script src="data/history.js"></script>
+<script src="data/owners.js"></script>
+<script src="data/contracts.js"></script>
+<script src="data/faab.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
