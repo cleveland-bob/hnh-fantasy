@@ -317,7 +317,7 @@ ALL_SEASONS = sorted({r['y'] for r in reg})
 # regular-season matchups per team, by season (2024-25 list a 19th week, but week 1 had no matchups)
 REG_LEN = {y: max(collections.Counter(r['tid'] for r in reg if r['y'] == y).values()) for y in ALL_SEASONS}
 SEASON_LENGTHS = [
-    {'id': 'all', 'label': 'All lengths', 'desc': 'Every season (2008–2012 ran 19–23 matchups)'},
+    {'id': 'all', 'label': 'All lengths', 'desc': 'Every season'},
     {'id': 'm20', 'label': '20 matchups', 'desc': '2013–2019'},
     {'id': 'm18', 'label': '18 matchups', 'desc': '2021–present'},
 ]
