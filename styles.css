@@ -414,13 +414,6 @@ background-color: var(--bg);
   .tradelog-table td { padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border2); vertical-align: top; }
   .tradelog-table tr:hover td { background: var(--bg3); }
 
-  /* Tree */
-  .tree-pill { display: inline-flex; align-items: center; gap: 0.3rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; padding: 0.22rem 0.55rem; border-radius: 2px; border: 1px solid; font-weight: 500; }
-  .tree-pill.current  { background: var(--red-dim); color: var(--red2); border-color: var(--red-border); }
-  .tree-pill.historical { background: var(--bg3); color: var(--grey2); border-color: var(--border); }
-  .tree-pill.return   { background: rgba(63,185,80,0.1); color: var(--green); border-color: rgba(63,185,80,0.3); }
-  .tree-player-name { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; text-transform: uppercase; letter-spacing: 0.02em; }
-
   /* Memoriam */
   .memoriam-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 0; margin-bottom: 2px; overflow: hidden; border-left: 3px solid transparent; }
   .memoriam-header { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 1rem; background: var(--bg2); user-select: none; }
@@ -478,7 +471,7 @@ background-color: var(--bg);
   @media(max-width:580px){.memoriam-body.open{grid-template-columns:1fr}}
 
   /* ---- TRADE LOG ---- */
-  .trade-log-filters, .tree-filters {
+  .trade-log-filters {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -566,84 +559,6 @@ background-color: var(--bg);
     color: var(--grey);
   }
 
-  /* ---- TRADE TREES ---- */
-  .tree-entry {
-    background: var(--navy2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1rem 1.25rem;
-    margin-bottom: 0.75rem;
-    transition: border-color 0.15s;
-  }
-  .tree-entry:hover { border-color: rgba(201,168,76,0.25); }
-  .tree-player-name {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: var(--white);
-    margin-bottom: 0.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    letter-spacing: 0.01em;
-  }
-  .tree-stops {
-    font-size: 0.62rem;
-    color: var(--grey);
-    font-weight: 400;
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 0.04em;
-  }
-  .tree-chain {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.25rem 0;
-  }
-  .tree-node { display: flex; align-items: center; }
-  .tree-arrow {
-    color: var(--grey);
-    font-size: 0.75rem;
-    padding: 0 0.4rem;
-    flex-shrink: 0;
-  }
-  .tree-pill {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0.4rem 0.7rem;
-    border-radius: 6px;
-    border: 1px solid;
-    min-width: 70px;
-    text-align: center;
-    gap: 0.1rem;
-  }
-  .tree-pill.current  { background: rgba(201,168,76,0.08); color: var(--gold); border-color: rgba(201,168,76,0.3); }
-  .tree-pill.historical { background: var(--navy3); color: var(--grey2); border-color: var(--border); }
-  .tree-pill.return   { background: rgba(139,92,246,0.1); color: #a78bfa; border-color: rgba(139,92,246,0.35); }
-  .tree-owner-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-  .tree-year-range {
-    font-size: 0.6rem;
-    opacity: 0.7;
-    font-family: 'DM Mono', monospace;
-  }
-  .tree-salary-range {
-    font-size: 0.62rem;
-    font-family: 'DM Mono', monospace;
-    margin-top: 0.05rem;
-  }
-  .no-results {
-    color: var(--grey);
-    font-size: 0.85rem;
-    padding: 2rem 0;
-    text-align: center;
-  }
 
 
   /* ---- PLAYER SEARCH ---- */
