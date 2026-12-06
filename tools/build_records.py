@@ -12,6 +12,10 @@ H = json.loads(subprocess.check_output(['node', '-e',
     'const fs=require("fs"),vm=require("vm");const c={};vm.createContext(c);'
     f'vm.runInContext(fs.readFileSync({json.dumps(os.path.join(ROOT,"data/history.js"))},"utf8")+";globalThis.H=HISTORY;",c);'
     'process.stdout.write(JSON.stringify(c.H));']))
+CHAMPS = json.loads(subprocess.check_output(['node', '-e',
+    'const fs=require("fs"),vm=require("vm");const c={};vm.createContext(c);'
+    f'vm.runInContext(fs.readFileSync({json.dumps(os.path.join(ROOT,"data/history.js"))},"utf8")+";globalThis.C=CHAMPS_BY_YEAR;",c);'
+    'process.stdout.write(JSON.stringify(c.C));']))
 
 norm = lambda s: ' '.join(s.lower().split())
 CANON = {'steven miller': 'Steve Miller', 'tim vanderwist': 'Tim Vanderwist', "bobby o'brien": "Bob O'Brien",
@@ -49,6 +53,40 @@ for r in rows:
     r['owner'] = teams[(r['y'], r['tid'])]['owner']; r['team'] = teams[(r['y'], r['tid'])]['team']
     r['opp'] = teams[(r['y'], r['oid'])]['owner']
 reg = [r for r in rows if not r['po']]
+
+# ---------- playoffs: winners bracket only ----------
+# ESPN's playoff winner field is unreliable (5-5 finals often say TIE), so: category score first;
+# if level, the team that shows up in a later round advanced; for finals, use CHAMPS_BY_YEAR.
+po = []
+for s in raw['seasons']:
+    y = s['y']
+    if y < FIRST_SEASON: continue
+    wb = [g for g in s['games'] if g['tier'] == 'WINNERS_BRACKET']
+    if not wb: continue
+    pers = sorted({g['p'] for g in wb})
+    names = {0: 'Final', 1: 'Semifinal', 2: 'Quarterfinal'}
+    for g in wb:
+        rnd = names.get(len(pers) - 1 - pers.index(g['p']), 'Playoff')
+        h, a = g['h'], g['a']
+        later = {x['h']['t'] for x in wb if x['p'] > g['p']} | {x['a']['t'] for x in wb if x['p'] > g['p']}
+        tb = h['w'] == a['w']
+        if not tb:
+            win = h['t'] if h['w'] > a['w'] else a['t']
+        elif rnd == 'Final':
+            win = h['t'] if teams[(y, h['t'])]['owner'] == CHAMPS.get(str(y)) else a['t']
+        elif h['t'] in later or a['t'] in later:
+            win = h['t'] if h['t'] in later else a['t']
+        else:
+            win = h['t'] if g['win'] == 'HOME' else a['t']
+        for me, op in ((h, a), (a, h)):
+            po.append(dict(y=y, wk=g['p'], rnd=rnd, tb=tb, res='W' if me['t'] == win else 'L',
+                           cw=me['w'], cl=me['l'], ct=me['ti'], s={int(k): v for k, v in me['s'].items()},
+                           inel=set(me['inel']), owner=teams[(y, me['t'])]['owner'], team=teams[(y, me['t'])]['team'],
+                           opp=teams[(y, op['t'])]['owner'], two_wk=y >= 2012))
+# sanity: every final winner must match the champions list
+for r in po:
+    if r['rnd'] == 'Final' and r['res'] == 'W':
+        assert r['owner'] == CHAMPS.get(str(r['y'])), (r['y'], r['owner'], CHAMPS.get(str(r['y'])))
 
 # ---------- week size: flag extended (All-Star / opening) and short weeks ----------
 wk_tot = collections.defaultdict(lambda: [0, 0, 0])
@@ -95,7 +133,7 @@ CATS = [  # id, label, higher-is-better, era note
     (53, 'Wins', True, None), (57, 'Saves', True, None), (48, 'Strikeouts', True, None),
     (47, 'ERA', False, None), (41, 'WHIP', False, None)]
 
-def build(reg, nseas):
+def build(reg, nseas, po):
     std = [r for r in reg if r['wtype'] == 'std']
     nonshort = [r for r in reg if r['wtype'] != 'short']
     weekly = []
@@ -193,6 +231,37 @@ def build(reg, nseas):
     for x in lopsided + most_played: x.pop('gap', None)
 
 
+    # ---------- playoff records ----------
+    def pentry(r, cat):
+        return {'v': fmt(cat, r['s'][cat]), 'owner': r['owner'], 'team': r['team'], 'y': r['y'], 'wk': r['wk'],
+                'opp': r['opp'], 'res': f"{r['cw']}-{r['cl']}-{r['ct']}", 'rnd': r['rnd'], 'won': r['res'] == 'W'}
+    two = [r for r in po if r['two_wk']]
+    pweekly = []
+    for cid, label, hi, note in CATS:
+        c = [r for r in two if cid in r['s'] and not (cid in (47, 41) and cid in r['inel'])]
+        c.sort(key=lambda r: (-r['s'][cid] if hi else r['s'][cid], r['y']))
+        lst = with_ties(c, 3, lambda r: r['s'][cid], lambda r: pentry(r, cid))
+        if lst: pweekly.append({'cat': label, 'note': note, 'best': 'high' if hi else 'low', 'list': lst})
+    finals = []
+    for r in sorted((r for r in po if r['rnd'] == 'Final' and r['res'] == 'W'), key=lambda r: -r['y']):
+        finals.append({'y': r['y'], 'champ': r['owner'], 'team': r['team'], 'score': f"{r['cw']}-{r['cl']}-{r['ct']}",
+                       'runner': r['opp'], 'tb': r['tb']})
+    pown = collections.defaultdict(lambda: {'apps': set(), 'w': 0, 'l': 0, 'finals': 0, 'titles': 0})
+    for r in po:
+        a = pown[r['owner']]; a['apps'].add(r['y']); a['w' if r['res'] == 'W' else 'l'] += 1
+        if r['rnd'] == 'Final':
+            a['finals'] += 1
+            if r['res'] == 'W': a['titles'] += 1
+    powners = sorted(({'owner': o, 'apps': len(a['apps']), 'rec': f"{a['w']}-{a['l']}", 'finals': a['finals'], 'titles': a['titles'],
+                       'pct': f"{a['w'] / (a['w'] + a['l']):.3f}".lstrip('0') if a['w'] + a['l'] else '-'}
+                      for o, a in pown.items()), key=lambda x: (-x['titles'], -x['finals'], -x['apps'], x['owner']))
+    blow = sorted((r for r in po if r['res'] == 'W'), key=lambda r: (-(r['cw'] - r['cl']), -r['y']))
+    blowouts = [{'owner': r['owner'], 'opp': r['opp'], 'y': r['y'], 'rnd': r['rnd'], 'score': f"{r['cw']}-{r['cl']}-{r['ct']}"} for r in blow[:5]]
+    tbs = [{'owner': r['owner'], 'opp': r['opp'], 'y': r['y'], 'rnd': r['rnd'], 'score': f"{r['cw']}-{r['cl']}-{r['ct']}"}
+           for r in sorted((r for r in po if r['res'] == 'W' and r['tb']), key=lambda r: -r['y'])]
+    playoffs = {'weekly': pweekly, 'finals': finals, 'owners': powners, 'blowouts': blowouts, 'tiebreaks': tbs,
+                'twoWkSpan': f"{min(r['y'] for r in two)}–{max(r['y'] for r in two)}" if two else ''}
+
     return {
         'span': f"{min(r['y'] for r in reg)}–{max(r['y'] for r in reg)}", 'matchups': len(reg) // 2,
         'weekly': [w for w in weekly if w['std'] or w['all']], 'shame': [w for w in shame if w['list']],
@@ -200,6 +269,7 @@ def build(reg, nseas):
         'sweepsBy': sweep_for.most_common(5), 'sweptMost': sweep_against.most_common(5),
         'winStreaks': streaks('W'), 'loseStreaks': streaks('L'),
         'rivalLopsided': lopsided, 'rivalMostPlayed': most_played,
+        'playoffs': playoffs,
     }
 
 # ---------- roster eras (starting lineup slots from ESPN settings) ----------
@@ -215,8 +285,9 @@ ERAS = [
 ALL_SEASONS = sorted({r['y'] for r in reg})
 books = {}
 for era in ERAS:
-    sub = reg if era['years'] is None else [r for r in reg if r['y'] in era['years']]
-    books[era['id']] = build(sub, len({r['y'] for r in sub}))
+    pick = (lambda rs: rs) if era['years'] is None else (lambda rs: [r for r in rs if r['y'] in era['years']])
+    sub = pick(reg)
+    books[era['id']] = build(sub, len({r['y'] for r in sub}), pick(po))
 out = {
     'built': raw.get('pulled', '')[:10],
     'eras': [{k: e[k] for k in ('id', 'label', 'desc')} | {'span': books[e['id']]['span'], 'matchups': books[e['id']]['matchups']} for e in ERAS],

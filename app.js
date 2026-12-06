@@ -1343,9 +1343,27 @@ function buildRecordBook() {
     B.rivalMostPlayed.length && rbCard('Most-played rivalries', 'current owners', rivRows(B.rivalMostPlayed)),
   ].filter(Boolean).join('');
 
+  const P = B.playoffs;
+  const pMeta = e => `${rbEsc(e.team)} · ${e.y} ${e.rnd} · vs ${rbEsc(e.opp)} (${e.res}${e.won ? ', won' : ', lost'})`;
+  const finalsTable = `<div class="rb-table-wrap"><table class="rb-table"><thead><tr><th>Year</th><th>Champion</th><th>Score</th><th>Runner-up</th></tr></thead><tbody>${
+    P.finals.map(f => `<tr><td class="num">${f.y}</td><td>🏆 ${rbEsc(f.champ)} <span style="color:var(--grey2);font-size:0.74rem">${rbEsc(f.team)}</span></td>
+      <td class="num">${f.score}${f.tb ? '<span class="rb-long" title="Tied on categories; won on the tiebreaker">TIEBREAK</span>' : ''}</td><td>${rbEsc(f.runner)}</td></tr>`).join('')}</tbody></table></div>`;
+  const pOwnTable = `<div class="rb-table-wrap" style="margin-top:2px"><table class="rb-table"><thead><tr><th>Owner</th><th>Playoff trips</th><th>Playoff W-L</th><th>Win %</th><th>Finals</th><th>Titles</th></tr></thead><tbody>${
+    P.owners.map(o => `<tr><td>${rbEsc(o.owner)}</td><td class="num">${o.apps}</td><td class="num">${o.rec}</td><td class="num">${o.pct}</td><td class="num">${o.finals}</td><td class="num">${o.titles ? '🏆 ' + o.titles : '0'}</td></tr>`).join('')}</tbody></table></div>`;
+  const gameRows = list => list.map(g => `<div class="rb-row"><span class="rb-val" style="font-size:0.82rem">${g.score}</span>
+      <span class="rb-who">${rbEsc(g.owner)} over ${rbEsc(g.opp)}<span class="rb-meta">${g.y} ${g.rnd}</span></span></div>`).join('');
+  const pCards = P.weekly.map(w => rbCard(w.cat + (w.best === 'low' ? ' (lowest)' : ''), w.note, rbRows(w.list, pMeta)))
+    .concat([P.blowouts.length && rbCard('Biggest playoff wins', '', gameRows(P.blowouts)),
+             P.tiebreaks.length && rbCard('Won on the tiebreaker', 'tied on categories', gameRows(P.tiebreaks))]).filter(Boolean).join('');
+  const playoffBlock = P.finals.length ? rbBlock('Playoff <span>Records</span>',
+      'Winners bracket only. A game tied on categories goes to the team that advanced, or to the champion in the final.',
+      finalsTable + pOwnTable +
+      (pCards ? `<div class="rb-note" style="margin:1.4rem 0 0.7rem">Single-matchup bests from two-week playoff rounds (${P.twoWkSpan || '—'}); rounds before 2012 lasted one week.</div><div class="rb-grid">${pCards}</div>` : '')) : '';
+
   el.innerHTML = rbFilters(R) +
     rbBlock('Single-Week <span>Records</span>', 'Best one-week matchup totals. Pitching ratios only count weeks that met the innings minimum.', `<div class="rb-grid">${weekly}</div>`) +
     rbBlock('Season <span>Records</span>', 'Regular season only. Season lengths have ranged from 18 to 23 weeks.', `<div class="rb-grid">${seasons}</div>`) +
+    playoffBlock +
     rbBlock('All-Time <span>Owners</span>', 'Regular-season records, ranked by category win %.', at) +
     rbBlock('Streaks, Sweeps &amp; <span>Rivalries</span>', 'Streaks carry over between seasons, but not across seasons the filter leaves out.', `<div class="rb-grid">${misc}</div>`) +
     rbBlock('Hall of <span>Shame</span>', 'Worst single weeks, standard-length weeks only.', `<div class="rb-grid">${shame}</div>`);
