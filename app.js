@@ -1296,8 +1296,8 @@ const rbSeasonMeta = e => `${rbEsc(e.team)} · ${e.y} · ${e.rec} · ${e.wks} wk
 function rbCard(title, sub, body) {
   return `<div class="rb-card"><div class="rb-card-title"><span>${title}</span>${sub ? `<em>${sub}</em>` : ''}</div>${body}</div>`;
 }
-// Which sections are expanded; kept across filter changes. Single-week records start open.
-const rbOpen = { weekly: true };
+// Which sections are expanded; kept across filter changes. All start collapsed.
+const rbOpen = {};
 const RB_SECTIONS = ['weekly', 'seasons', 'playoffs', 'alltime', 'streaks', 'shame'];
 function rbBlock(id, title, note, inner) {
   const open = !!rbOpen[id];

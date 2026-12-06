@@ -278,14 +278,14 @@ def build(reg, nseas, po):
     }
 
 # ---------- roster eras (starting lineup slots from ESPN settings) ----------
-ERAS = [
+ERAS = [  # button order on the page
     {'id': 'all', 'label': 'All eras', 'years': None, 'desc': 'Every season since 2008'},
-    {'id': 'e13', 'label': '2008–2013', 'years': range(2008, 2014),
-     'desc': '13 hitters: C, 1B, 2B, 3B, SS, CI, MI, 4 OF, 2 UTIL'},
-    {'id': 'e15', 'label': '2014–17 & 2021–26', 'years': [*range(2014, 2018), *range(2021, 2100)],
-     'desc': '15 hitters: adds IF and a 5th OF'},
-    {'id': 'e16', 'label': '2018–2019', 'years': range(2018, 2020),
-     'desc': '16 hitters: the 15-hitter lineup plus a 2nd C'},
+    {'id': 'e15', 'label': 'Modern Era', 'years': [*range(2014, 2018), *range(2021, 2100)],
+     'desc': '2014–2017 & 2021–present · 15 hitters: C, 1B, 2B, 3B, SS, CI, MI, IF, 5 OF, 2 UTIL'},
+    {'id': 'e16', 'label': 'Two Catcher Era', 'years': range(2018, 2020),
+     'desc': '2018–2019 · 16 hitters: the Modern Era lineup plus a 2nd C'},
+    {'id': 'e13', 'label': 'Early Era', 'years': range(2008, 2014),
+     'desc': '2008–2013 · 13 hitters: C, 1B, 2B, 3B, SS, CI, MI, 4 OF, 2 UTIL'},
 ]
 ALL_SEASONS = sorted({r['y'] for r in reg})
 books = {}

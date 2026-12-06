@@ -29,7 +29,7 @@ Pushing to `main` on GitHub redeploys the site on Netlify automatically.
 
 ESPN quirk: the matchup `winner` field is wrong for 2016–2018 regular seasons (everything says TIE), so the builder decides regular-season results from category counts. Playoff ties (5-5) are also mislabeled; the builder gives a tied playoff game to the team that advanced, and a tied final to the champion in `CHAMPS_BY_YEAR` (it stops with an error if a final ever disagrees with that list).
 
-Roster eras (Record Book filter) come from ESPN lineup settings: 2008–13 = 13 hitters (C, 1B, 2B, 3B, SS, CI, MI, 4 OF, 2 UTIL); 2014 added IF + 5th OF (15 hitters); 2018–19 added a 2nd C (16 hitters). Edit `ERAS` in `tools/build_records.py` if the lineup changes.
+Roster eras (Record Book filter: Modern, Two Catcher, Early) come from ESPN lineup settings: 2008–13 = 13 hitters (C, 1B, 2B, 3B, SS, CI, MI, 4 OF, 2 UTIL); 2014 added IF + 5th OF (15 hitters); 2018–19 added a 2nd C (16 hitters). Edit `ERAS` in `tools/build_records.py` if the lineup changes.
 
 Rules: bio and constitution text stay verbatim (intentional misspellings included).
 Contract math lives in `getSalaryForYear` in `app.js`; every view uses it.
