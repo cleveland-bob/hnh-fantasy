@@ -189,18 +189,28 @@ def build(reg, nseas, po, roto):
         {'title': 'Most matchup wins', 'list': srank(lambda k: season[k]['mw'], str)},
         {'title': 'Most 10-0 sweeps', 'list': srank(lambda k: season[k]['sw'], str, n=3)},
     ]
-    # full-season category totals (ESPN), one card per scoring category
+    # single-season category records: counting stats are regular-season sums from the matchups;
+    # rate stats (AVG/OBP, ERA, WHIP) use ESPN's full-season figures (playoff/consolation weeks included),
+    # because ESPN doesn't keep the at-bats/innings needed to rebuild regular-season rates before 2019
+    RATE = (2, 17, 47, 41)
     season_cats = []
     for cid, label, hi, note in CATS:
-        ks = [k for k in season if cid in teams[k]['season']]
+        if cid in RATE:
+            val = lambda k, cid=cid: teams[k]['season'].get(cid)
+        else:
+            val = lambda k, cid=cid: season[k]['tot'][cid] if cid in season[k]['tot'] or season[k]['wks'] else None
+        ks = [k for k in season if val(k) is not None]
         if not ks: continue
-        ks.sort(key=lambda k: (-teams[k]['season'][cid] if hi else teams[k]['season'][cid], k[0]))
-        def mk(k, cid=cid):
-            e = sentry(k, fmt(cid, teams[k]['season'][cid])); e['wks'] = teams[k]['allwks']; e['full'] = True
+        ks.sort(key=lambda k: (-val(k) if hi else val(k), k[0]))
+        def mk(k, cid=cid, val=val):
+            e = sentry(k, fmt(cid, val(k)))
+            if cid in RATE:
+                e['wks'] = teams[k]['allwks']; e['full'] = True
             return e
-        lst = with_ties(ks, 5, lambda k, cid=cid: round(teams[k]['season'][cid], 4), mk)
-        season_cats.append({'title': ('Most ' if hi and cid not in (2, 17) else ('Best ' if not hi or cid in (2, 17) else '')) + label,
-                            'note': note, 'list': lst})
+        lst = with_ties(ks, 5, lambda k, val=val: round(val(k), 4), mk)
+        season_cats.append({'title': ('Best ' if cid in RATE else 'Most ') + label,
+                            'note': (note + ' · ' if note else '') + ('full season' if cid in RATE else 'regular season'),
+                            'list': lst})
 
     # ---------- all-time owner table ----------
     own = collections.defaultdict(lambda: {'yrs': set(), 'cw': 0, 'cl': 0, 'ct': 0, 'mw': 0, 'ml': 0, 'mt': 0, 'sw': 0, 'swa': 0})
