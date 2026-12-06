@@ -32,8 +32,9 @@ def canon_owner(owners):
 teams, rows = {}, []
 FIRST_SEASON = 2008  # league decision: the record book starts in 2008
 # Co-owned seasons count as one joint entry (league decision). Red Magic 2009-11 is already joint on the
-# History page; Goldman Sachs 2012-16 was co-owned by Matt and Marzooq until Matt went solo.
-JOINT = {(y, 'goldman sachs'): 'Matt Lojewski & Marzooq Momen' for y in range(2012, 2017)}
+# History page, and so is Goldman Sachs 2012-17 (co-owned until Matt went solo in 2018). Kept here as a
+# safeguard in case the History page ever lists those seasons under one name.
+JOINT = {(y, 'goldman sachs'): 'Matt Lojewski & Marzooq Momen' for y in range(2012, 2018)}
 for s in raw['seasons']:
     y = s['y']
     if y < FIRST_SEASON: continue
