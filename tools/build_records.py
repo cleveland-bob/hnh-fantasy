@@ -43,7 +43,10 @@ for s in raw['seasons']:
     for t in s['teams']:
         owner = JOINT.get((y, norm(t['name']))) or byname.get(norm(t['name'])) or canon_owner(t['owners'])
         teams[(y, t['id'])] = {'owner': owner,
-                               'team': ' '.join(t['name'].split())}
+                               'team': ' '.join(t['name'].split()),
+                               # ESPN full-season totals: every week the team played, playoffs/consolation included
+                               'season': {int(k): v for k, v in (t.get('season') or {}).items()},
+                               'allwks': sum(1 for g in s['games'] if t['id'] in (g['h']['t'], g['a']['t']))}
     for g in s['games']:
         for me, op, side in ((g['h'], g['a'], 'HOME'), (g['a'], g['h'], 'AWAY')):
             if g['tier'] == 'NONE':
@@ -186,8 +189,18 @@ def build(reg, nseas, po, roto):
         {'title': 'Most matchup wins', 'list': srank(lambda k: season[k]['mw'], str)},
         {'title': 'Most 10-0 sweeps', 'list': srank(lambda k: season[k]['sw'], str, n=3)},
     ]
-    for c, label in ((20, 'Runs'), (5, 'Home Runs'), (23, 'Stolen Bases'), (48, 'Strikeouts'), (57, 'Saves')):
-        seasons.append({'title': f'Most {label}', 'list': srank(lambda k, c=c: season[k]['tot'][c], lambda v: str(int(v)), n=3)})
+    # full-season category totals (ESPN), one card per scoring category
+    season_cats = []
+    for cid, label, hi, note in CATS:
+        ks = [k for k in season if cid in teams[k]['season']]
+        if not ks: continue
+        ks.sort(key=lambda k: (-teams[k]['season'][cid] if hi else teams[k]['season'][cid], k[0]))
+        def mk(k, cid=cid):
+            e = sentry(k, fmt(cid, teams[k]['season'][cid])); e['wks'] = teams[k]['allwks']; e['full'] = True
+            return e
+        lst = with_ties(ks, 5, lambda k, cid=cid: round(teams[k]['season'][cid], 4), mk)
+        season_cats.append({'title': ('Most ' if hi and cid not in (2, 17) else ('Best ' if not hi or cid in (2, 17) else '')) + label,
+                            'note': note, 'list': lst})
 
     # ---------- all-time owner table ----------
     own = collections.defaultdict(lambda: {'yrs': set(), 'cw': 0, 'cl': 0, 'ct': 0, 'mw': 0, 'ml': 0, 'mt': 0, 'sw': 0, 'swa': 0})
@@ -283,7 +296,7 @@ def build(reg, nseas, po, roto):
     return {
         'span': f"{min(r['y'] for r in reg)}–{max(r['y'] for r in reg)}", 'matchups': len(reg) // 2,
         'weekly': [w for w in weekly if w['std'] or w['all']], 'shame': [w for w in shame if w['list']],
-        'seasons': seasons, 'alltime': alltime,
+        'seasons': seasons, 'seasonCats': season_cats, 'alltime': alltime,
         'sweepsBy': sweep_for.most_common(5), 'sweptMost': sweep_against.most_common(5),
         'winStreaks': streaks('W'), 'loseStreaks': streaks('L'),
         'rivalLopsided': lopsided, 'rivalMostPlayed': most_played,

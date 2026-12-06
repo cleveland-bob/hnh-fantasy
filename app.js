@@ -1292,7 +1292,7 @@ function rbRows(list, metaFn) {
     </div>`).join('');
 }
 const rbWeekMeta = e => `${rbEsc(e.team)} · ${e.y} wk ${e.wk} · vs ${rbEsc(e.opp)} (${e.res})`;
-const rbSeasonMeta = e => `${rbEsc(e.team)} · ${e.y} · ${e.rec} · ${e.wks} wks`;
+const rbSeasonMeta = e => e.full ? `${rbEsc(e.team)} · ${e.y} · ${e.wks} wks incl. playoffs` : `${rbEsc(e.team)} · ${e.y} · ${e.rec} · ${e.wks} wks`;
 function rbCard(title, sub, body) {
   return `<div class="rb-card"><div class="rb-card-title"><span>${title}</span>${sub ? `<em>${sub}</em>` : ''}</div>${body}</div>`;
 }
@@ -1337,7 +1337,8 @@ function buildRecordBook() {
   const weekly = B.weekly.map(w => rbCard(w.cat + (w.best === 'low' ? ' (lowest)' : ''), w.note,
     rbRows(rbIncludeLong ? w.all : w.std, rbWeekMeta))).join('');
   const shame = B.shame.map(w => rbCard(w.cat, w.note, rbRows(w.list, rbWeekMeta))).join('');
-  const seasons = B.seasons.map(s => rbCard(s.title, '', rbRows(s.list, rbSeasonMeta))).join('');
+  const seasons = B.seasons.map(s => rbCard(s.title, 'regular season', rbRows(s.list, rbSeasonMeta))).join('');
+  const seasonCats = (B.seasonCats || []).map(s => rbCard(s.title, s.note, rbRows(s.list, rbSeasonMeta))).join('');
 
   const at = `<div class="rb-table-wrap"><table class="rb-table"><thead><tr>
       <th>Owner</th><th>Seasons</th><th>Matchups W-L-T</th><th>Categories W-L-T</th><th>Cat %</th><th>10-0 sweeps</th><th>Got swept</th>
@@ -1377,7 +1378,8 @@ function buildRecordBook() {
 
   el.innerHTML = rbFilters(R) +
     rbBlock('weekly', 'Single-Week <span>Records</span>', 'Best one-week matchup totals. Pitching ratios only count weeks that met the innings minimum.', `<div class="rb-grid">${weekly}</div>`) +
-    rbBlock('seasons', 'Season <span>Records</span>', 'Regular season only. Season lengths have ranged from 18 to 23 weeks.', `<div class="rb-grid">${seasons}</div>`) +
+    rbBlock('seasons', 'Single-Season <span>Records</span>', 'Best full seasons in every category, plus regular-season records. Season lengths have ranged from 18 to 23 regular-season weeks; 2020 (roto, 60 games) is left out.',
+      `<div class="rb-note" style="margin-bottom:0.7rem">Category totals are ESPN's full-season numbers, which count every week a team played, playoff and consolation weeks included. Every team plays every week, so totals compare fairly within a season.</div><div class="rb-grid">${seasonCats}</div><div class="rb-note" style="margin:1.4rem 0 0.7rem">Regular-season results</div><div class="rb-grid">${seasons}</div>`) +
     playoffBlock +
     rbBlock('alltime', 'All-Time <span>Owners</span>', 'Regular-season records, ranked by category win %.', at) +
     rbBlock('streaks', 'Streaks, Sweeps &amp; <span>Rivalries</span>', 'Streaks carry over between seasons, but not across seasons the filter leaves out.', `<div class="rb-grid">${misc}</div>`) +

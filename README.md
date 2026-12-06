@@ -15,7 +15,7 @@ Pushing to `main` on GitHub redeploys the site on Netlify automatically.
 | `data/contracts.js` | Keeper contracts (`CONTRACT_DATA`) |
 | `data/faab.js` | Opening-day FAAB results by year |
 | `data/records.js` | Record Book (generated — don't edit by hand) |
-| `tools/espn-matchups.json` | Every matchup since 2008, pulled from ESPN's league API (league 1799). The record book starts in 2008 by league decision. |
+| `tools/espn-matchups.json` | Every matchup since 2008 plus each team's full-season totals, pulled from ESPN's league API (league 1799). The record book starts in 2008 by league decision. |
 | `tools/build_records.py` | Rebuilds `data/records.js` from the two files above |
 | `images/` | Owner headshots |
 
