@@ -710,6 +710,11 @@ background-color: var(--bg);
   .rb-h { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 1.15rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; color: var(--white); }
   .rb-h span { color: var(--red); }
   .rb-note { font-size: 0.74rem; color: var(--grey); font-family: 'IBM Plex Mono', monospace; }
+  .rb-filters { background: var(--bg2); border: 1px solid var(--border); padding: 0.85rem 1rem; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.55rem; position: sticky; top: 52px; z-index: 5; }
+  @media (max-width: 680px) { .rb-filters { position: static; } }
+  .rb-filter-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .rb-filter-label { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey); font-family: 'IBM Plex Mono', monospace; margin-right: 0.35rem; }
+  .rb-filter-desc { font-size: 0.74rem; color: var(--grey2); font-family: 'IBM Plex Mono', monospace; }
   .rb-toggle { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.72rem; color: var(--grey2); font-family: 'IBM Plex Mono', monospace; cursor: pointer; user-select: none; }
   .rb-toggle input { accent-color: var(--red); }
   .rb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2px; }

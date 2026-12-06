@@ -1283,6 +1283,7 @@ buildFaab();
 
 // ---- RECORD BOOK (renders data/records.js, built by tools/build_records.py) ----
 let rbIncludeLong = false;
+let rbEra = 'all';
 function rbEsc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function rbRows(list, metaFn) {
   return list.map((e, i) => e.more ? `<div class="rb-row"><span class="rb-val" style="font-size:0.8rem;color:var(--grey)">${rbEsc(e.v)}</span><span class="rb-who" style="color:var(--grey2);font-weight:400">…and ${e.more} more tied</span></div>` : `<div class="rb-row${i === 0 || e.v === list[0].v ? ' lead' : ''}">
@@ -1295,46 +1296,58 @@ const rbSeasonMeta = e => `${rbEsc(e.team)} · ${e.y} · ${e.rec} · ${e.wks} wk
 function rbCard(title, sub, body) {
   return `<div class="rb-card"><div class="rb-card-title"><span>${title}</span>${sub ? `<em>${sub}</em>` : ''}</div>${body}</div>`;
 }
-function rbBlock(title, note, inner, extra) {
-  return `<div class="rb-block"><div class="rb-block-head"><div><div class="rb-h">${title}</div>${note ? `<div class="rb-note">${note}</div>` : ''}</div>${extra || ''}</div>${inner}</div>`;
+function rbBlock(title, note, inner) {
+  return `<div class="rb-block"><div class="rb-block-head"><div><div class="rb-h">${title}</div>${note ? `<div class="rb-note">${note}</div>` : ''}</div></div>${inner}</div>`;
+}
+function rbFilters(R) {
+  const era = R.eras.find(e => e.id === rbEra);
+  return `<div class="rb-filters">
+    <div class="rb-filter-row">
+      <span class="rb-filter-label">Roster era</span>
+      ${R.eras.map(e => `<button class="filter-btn${e.id === rbEra ? ' active' : ''}" onclick="rbEra='${e.id}';buildRecordBook()">${rbEsc(e.label)}</button>`).join('')}
+    </div>
+    <div class="rb-filter-desc">${rbEsc(era.desc)} · ${era.matchups.toLocaleString()} matchups · pitching slots unchanged (2 P, 3 SP, 3 RP)</div>
+    <label class="rb-toggle"><input type="checkbox" ${rbIncludeLong ? 'checked' : ''} onchange="rbIncludeLong=this.checked;buildRecordBook()"> Include extended weeks (opening week, All-Star break) in single-week records</label>
+  </div>`;
 }
 function buildRecordBook() {
   const R = (typeof RECORD_BOOK !== 'undefined') ? RECORD_BOOK : null;
   const el = document.getElementById('recordBook');
   if (!R || !el) return;
+  const B = R.books[rbEra] || R.books.all;
+  const all = R.eras.find(e => e.id === 'all');
   document.getElementById('rbSub').textContent =
-    `Every regular-season matchup from ${R.span}, ${R.matchups.toLocaleString()} in all (2020 was roto, so no matchups). Ties at the cutoff are listed.`;
+    `Every regular-season matchup from ${all.span}, ${all.matchups.toLocaleString()} in all (2020 was roto, so no matchups). Ties at the cutoff are listed.`;
 
-  const weekly = R.weekly.map(w => rbCard(w.cat + (w.best === 'low' ? ' (lowest)' : ''), w.note,
+  const weekly = B.weekly.map(w => rbCard(w.cat + (w.best === 'low' ? ' (lowest)' : ''), w.note,
     rbRows(rbIncludeLong ? w.all : w.std, rbWeekMeta))).join('');
-  const toggle = `<label class="rb-toggle"><input type="checkbox" ${rbIncludeLong ? 'checked' : ''} onchange="rbIncludeLong=this.checked;buildRecordBook()"> Include extended weeks (opening week, All-Star break)</label>`;
-  const shame = R.shame.map(w => rbCard(w.cat, w.note, rbRows(w.list, rbWeekMeta))).join('');
-  const seasons = R.seasons.map(s => rbCard(s.title, '', rbRows(s.list, rbSeasonMeta))).join('');
+  const shame = B.shame.map(w => rbCard(w.cat, w.note, rbRows(w.list, rbWeekMeta))).join('');
+  const seasons = B.seasons.map(s => rbCard(s.title, '', rbRows(s.list, rbSeasonMeta))).join('');
 
   const at = `<div class="rb-table-wrap"><table class="rb-table"><thead><tr>
       <th>Owner</th><th>Seasons</th><th>Matchups W-L-T</th><th>Categories W-L-T</th><th>Cat %</th><th>10-0 sweeps</th><th>Got swept</th>
-    </tr></thead><tbody>${R.alltime.map(a => `<tr><td>${rbEsc(a.owner)}</td><td class="num">${a.seasons} <span style="color:var(--grey)">(${a.span})</span></td>
+    </tr></thead><tbody>${B.alltime.map(a => `<tr><td>${rbEsc(a.owner)}</td><td class="num">${a.seasons} <span style="color:var(--grey)">(${a.span})</span></td>
       <td class="num">${a.mrec}</td><td class="num">${a.crec}</td><td class="num pct">${a.pct}</td><td class="num">${a.sw}</td><td class="num">${a.swa}</td></tr>`).join('')}</tbody></table></div>`;
 
   const streakRows = list => list.map((s, i) => `<div class="rb-row${i === 0 || s.n === list[0].n ? ' lead' : ''}"><span class="rb-val">${s.n}</span>
       <span class="rb-who">${rbEsc(s.owner)}<span class="rb-meta">${s.from} → ${s.to}</span></span></div>`).join('');
   const countRows = list => list.map(([o, n], i) => `<div class="rb-row${i === 0 || n === list[0][1] ? ' lead' : ''}"><span class="rb-val">${n}</span><span class="rb-who">${rbEsc(o)}</span></div>`).join('');
-  const rivRows = list => list.map((r, i) => `<div class="rb-row"><span class="rb-val" style="font-size:0.82rem">${r.rec}</span>
+  const rivRows = list => list.map(r => `<div class="rb-row"><span class="rb-val" style="font-size:0.82rem">${r.rec}</span>
       <span class="rb-who">${rbEsc(r.a)} over ${rbEsc(r.b)}<span class="rb-meta">${r.g} meetings</span></span></div>`).join('');
   const misc = [
-    rbCard('Longest winning streak', 'matchups', streakRows(R.winStreaks)),
-    rbCard('Longest losing streak', 'matchups', streakRows(R.loseStreaks)),
-    rbCard('Most 10-0 sweeps', 'all-time', countRows(R.sweepsBy)),
-    rbCard('Most times swept 10-0', 'all-time', countRows(R.sweptMost)),
-    rbCard('Most lopsided rivalries', 'current owners, 10+ meetings', rivRows(R.rivalLopsided)),
-    rbCard('Most-played rivalries', 'current owners', rivRows(R.rivalMostPlayed)),
-  ].join('');
+    B.winStreaks.length && rbCard('Longest winning streak', 'matchups', streakRows(B.winStreaks)),
+    B.loseStreaks.length && rbCard('Longest losing streak', 'matchups', streakRows(B.loseStreaks)),
+    B.sweepsBy.length && rbCard('Most 10-0 sweeps', '', countRows(B.sweepsBy)),
+    B.sweptMost.length && rbCard('Most times swept 10-0', '', countRows(B.sweptMost)),
+    B.rivalLopsided.length && rbCard('Most lopsided rivalries', 'current owners', rivRows(B.rivalLopsided)),
+    B.rivalMostPlayed.length && rbCard('Most-played rivalries', 'current owners', rivRows(B.rivalMostPlayed)),
+  ].filter(Boolean).join('');
 
-  el.innerHTML =
-    rbBlock('Single-Week <span>Records</span>', 'Best one-week matchup totals. Pitching ratios only count weeks that met the innings minimum.', `<div class="rb-grid">${weekly}</div>`, toggle) +
+  el.innerHTML = rbFilters(R) +
+    rbBlock('Single-Week <span>Records</span>', 'Best one-week matchup totals. Pitching ratios only count weeks that met the innings minimum.', `<div class="rb-grid">${weekly}</div>`) +
     rbBlock('Season <span>Records</span>', 'Regular season only. Season lengths have ranged from 18 to 23 weeks.', `<div class="rb-grid">${seasons}</div>`) +
-    rbBlock('All-Time <span>Owners</span>', 'Regular-season records for owners with 3+ seasons, ranked by category win %.', at) +
-    rbBlock('Streaks, Sweeps &amp; <span>Rivalries</span>', 'Streaks carry over from one season into the next.', `<div class="rb-grid">${misc}</div>`) +
+    rbBlock('All-Time <span>Owners</span>', 'Regular-season records, ranked by category win %.', at) +
+    rbBlock('Streaks, Sweeps &amp; <span>Rivalries</span>', 'Streaks carry over between seasons, but not across seasons the filter leaves out.', `<div class="rb-grid">${misc}</div>`) +
     rbBlock('Hall of <span>Shame</span>', 'Worst single weeks, standard-length weeks only.', `<div class="rb-grid">${shame}</div>`);
 }
 buildRecordBook();
