@@ -1284,6 +1284,7 @@ buildFaab();
 // ---- RECORD BOOK (renders data/records.js, built by tools/build_records.py) ----
 let rbIncludeLong = false;
 let rbEra = 'all';
+let rbLen = 'all';  // Single-Season section only
 function rbEsc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function rbRows(list, metaFn) {
   return list.map((e, i) => e.more ? `<div class="rb-row"><span class="rb-val" style="font-size:0.8rem;color:var(--grey)">${rbEsc(e.v)}</span><span class="rb-who" style="color:var(--grey2);font-weight:400">…and ${e.more} more tied</span></div>` : `<div class="rb-row${i === 0 || e.v === list[0].v ? ' lead' : ''}">
@@ -1337,8 +1338,15 @@ function buildRecordBook() {
   const weekly = B.weekly.map(w => rbCard(w.cat + (w.best === 'low' ? ' (lowest)' : ''), w.note,
     rbRows(rbIncludeLong ? w.all : w.std, rbWeekMeta))).join('');
   const shame = B.shame.map(w => rbCard(w.cat, w.note, rbRows(w.list, rbWeekMeta))).join('');
-  const seasons = B.seasons.map(s => rbCard(s.title, 'regular season', rbRows(s.list, rbSeasonMeta))).join('');
-  const seasonCats = (B.seasonCats || []).map(s => rbCard(s.title, s.note, rbRows(s.list, rbSeasonMeta))).join('');
+  // Single-Season section: optional season-length filter on top of the era filter
+  const lenDef = (R.seasonLengths || []).find(l => l.id === rbLen) || { id: 'all' };
+  const SB = rbLen === 'all' ? B : (B.seasonsByLen || {})[rbLen];
+  const lenChips = (R.seasonLengths || []).length ? `<div class="rb-filter-row" style="margin-bottom:0.4rem">
+      <span class="rb-filter-label">Season length</span>
+      ${R.seasonLengths.map(l => `<button class="filter-btn${l.id === rbLen ? ' active' : ''}" onclick="rbLen='${l.id}';buildRecordBook()">${rbEsc(l.label)}</button>`).join('')}
+    </div><div class="rb-filter-desc" style="margin-bottom:1rem">${rbEsc(lenDef.desc || '')}</div>` : '';
+  const seasons = SB ? SB.seasons.map(s => rbCard(s.title, 'regular season', rbRows(s.list, rbSeasonMeta))).join('') : '';
+  const seasonCats = SB ? (SB.seasonCats || []).map(s => rbCard(s.title, s.note, rbRows(s.list, rbSeasonMeta))).join('') : '';
 
   const at = `<div class="rb-table-wrap"><table class="rb-table"><thead><tr>
       <th>Owner</th><th>Seasons</th><th>Matchups W-L-T</th><th>Categories W-L-T</th><th>Cat %</th><th>10-0 sweeps</th><th>Got swept</th>
@@ -1379,7 +1387,8 @@ function buildRecordBook() {
   el.innerHTML = rbFilters(R) +
     rbBlock('weekly', 'Single-Week <span>Records</span>', 'Best one-week matchup totals. Pitching ratios only count weeks that met the innings minimum.', `<div class="rb-grid">${weekly}</div>`) +
     rbBlock('seasons', 'Single-Season <span>Records</span>', 'Best full seasons in every category, plus regular-season records. Season lengths have ranged from 18 to 23 regular-season weeks; 2020 (roto, 60 games) is left out.',
-      `<div class="rb-note" style="margin-bottom:0.7rem">Category totals are ESPN's full-season numbers, which count every week a team played, playoff and consolation weeks included. Every team plays every week, so totals compare fairly within a season.</div><div class="rb-grid">${seasonCats}</div><div class="rb-note" style="margin:1.4rem 0 0.7rem">Regular-season results</div><div class="rb-grid">${seasons}</div>`) +
+      lenChips + (SB ? `<div class="rb-note" style="margin-bottom:0.7rem">Category totals are ESPN's full-season numbers, which count every week a team played, playoff and consolation weeks included. Every team plays every week, so totals compare fairly within a season.</div><div class="rb-grid">${seasonCats}</div><div class="rb-note" style="margin:1.4rem 0 0.7rem">Regular-season results</div><div class="rb-grid">${seasons}</div>`
+        : `<div class="rb-note">No ${rbEsc(lenDef.label || '')} seasons in this roster era.</div>`)) +
     playoffBlock +
     rbBlock('alltime', 'All-Time <span>Owners</span>', 'Regular-season records, ranked by category win %.', at) +
     rbBlock('streaks', 'Streaks, Sweeps &amp; <span>Rivalries</span>', 'Streaks carry over between seasons, but not across seasons the filter leaves out.', `<div class="rb-grid">${misc}</div>`) +
